@@ -6,6 +6,7 @@
 import { Music, Volume2, VolumeX } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { InkBlotCard, MutationIcon } from './components/InkBlotCard';
+import { MainMenu } from './components/MainMenu';
 import { ProfilerPanel } from './components/ProfilerPanel';
 import { gameAudio } from './game/audio';
 import { gameMusic } from './game/music';
@@ -42,6 +43,7 @@ export default function App() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<GameEngine | null>(null);
   const pickTimerRef = useRef<number | null>(null);
+  const [screen, setScreen] = useState<'menu' | 'playing'>('menu');
   const [touched, setTouched] = useState(false);
   const [hud, setHud] = useState<HudSnapshot>(INITIAL_HUD);
   const [pickingId, setPickingId] = useState<MutationId | null>(null);
@@ -50,8 +52,14 @@ export default function App() {
   const [musicMuted, setMusicMuted] = useState(() => gameMusic.isMuted());
 
   useEffect(() => {
+    if (screen !== 'playing') return;
     const container = containerRef.current;
     if (!container) return;
+
+    setTouched(false);
+    setHud(INITIAL_HUD);
+    setPickingId(null);
+    setInspectedId(null);
 
     const engine = new GameEngine(
       container,
@@ -74,6 +82,22 @@ export default function App() {
       engineRef.current = null;
       engine.destroy();
     };
+  }, [screen]);
+
+  const handleToggleMuted = useCallback(() => {
+    setMuted(gameAudio.toggleMute());
+  }, []);
+
+  const handleToggleMusicMuted = useCallback(() => {
+    setMusicMuted(gameMusic.toggleMute());
+  }, []);
+
+  const handleStartGame = useCallback(() => {
+    setScreen('playing');
+  }, []);
+
+  const handleReturnToMenu = useCallback(() => {
+    setScreen('menu');
   }, []);
 
   const handlePickMutation = (id: MutationId) => {
@@ -95,6 +119,20 @@ export default function App() {
 
   const progress = Math.min(1, hud.nextThreshold > 0 ? hud.eaten / hud.nextThreshold : 0);
   const bossRatio = Math.max(0, Math.min(1, hud.bossMaxHp > 0 ? hud.bossHp / hud.bossMaxHp : 0));
+
+  if (screen === 'menu') {
+    return (
+      <main className="fixed inset-0 w-full h-dvh overflow-hidden bg-[#060607] touch-none select-none">
+        <MainMenu
+          muted={muted}
+          musicMuted={musicMuted}
+          onToggleMuted={handleToggleMuted}
+          onToggleMusicMuted={handleToggleMusicMuted}
+          onPlay={handleStartGame}
+        />
+      </main>
+    );
+  }
 
   return (
     <main className="fixed inset-0 w-full h-dvh overflow-hidden bg-[#060607] touch-none select-none">
@@ -120,7 +158,7 @@ export default function App() {
           <div className="pointer-events-auto flex shrink-0 items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setMusicMuted(gameMusic.toggleMute())}
+              onClick={handleToggleMusicMuted}
               aria-label={musicMuted ? 'Activar música' : 'Silenciar música'}
               aria-pressed={!musicMuted}
               className={`relative flex h-7 w-7 shrink-0 items-center justify-center border bg-[#060607]/70 active:scale-95 ${
@@ -139,7 +177,7 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => setMuted(gameAudio.toggleMute())}
+              onClick={handleToggleMuted}
               aria-label={muted ? 'Activar efectos' : 'Silenciar efectos'}
               aria-pressed={!muted}
               className={`flex h-7 w-7 shrink-0 items-center justify-center border bg-[#060607]/70 active:scale-95 ${
@@ -356,6 +394,13 @@ export default function App() {
               className="mt-6 flex h-12 w-full items-center justify-center bg-[#D8D2C6] text-sm font-medium text-[#060607] transition-transform active:scale-[0.98]"
             >
               Reintentar
+            </button>
+            <button
+              type="button"
+              onClick={handleReturnToMenu}
+              className="mt-2.5 flex h-11 w-full items-center justify-center border border-[#D8D2C6]/25 text-xs uppercase tracking-[0.14em] text-[#A9A297] transition-transform active:scale-[0.98] active:text-[#D8D2C6]"
+            >
+              Menú principal
             </button>
           </section>
         </div>

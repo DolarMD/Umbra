@@ -46,3 +46,27 @@
 .ink-blot-enter {
   animation: ink-blot-pop 200ms steps(4, end) both;
 }
+
+.font-gothic {
+  font-family: 'UnifrakturMaguntia', 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-serif-gothic {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+@keyframes menu-rise-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.menu-rise-in {
+  animation: menu-rise-in 420ms ease-out both;
+}
+
